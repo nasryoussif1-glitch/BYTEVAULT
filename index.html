@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BYTEVAULT | Data Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif}
+
+:root{
+--bg:#080d17;
+--card:#101a2a;
+--border:#1d2c40;
+--blue:#00c8ff;
+--text:#f2f7ff;
+--muted:#8795aa;
+}
+
+body{background:var(--bg);color:var(--text);min-height:100vh}
+button,input,textarea,select{font-family:inherit}
+button{cursor:pointer}
+
+.sidebar{
+position:fixed;right:0;top:0;width:250px;height:100vh;
+background:#0b1422;border-left:1px solid var(--border);
+padding:28px 20px;z-index:10
+}
+
+.logo{font-size:25px;font-weight:900;color:var(--blue);margin-bottom:45px;direction:ltr;text-align:right}
+.logo span{color:white}
+.nav-title{color:var(--muted);font-size:12px;margin-bottom:15px}
+
+.nav-item{
+display:flex;align-items:center;gap:12px;padding:13px;
+border-radius:10px;color:#aab7ca;margin-bottom:8px;
+cursor:pointer;transition:.3s
+}
+.nav-item:hover,.nav-item.active{background:#102b40;color:var(--blue)}
+.sidebar-bottom{position:absolute;bottom:25px;color:var(--muted);font-size:12px}
+
+.main{margin-right:250px;padding:30px;max-width:1700px}
+
+.topbar{
+display:flex;align-items:center;justify-content:space-between;
+gap:15px;margin-bottom:35px
+}
+.topbar h1{font-size:26px}
+.topbar p{color:var(--muted);font-size:13px}
+.profile{
+background:var(--card);padding:10px 17px;
+border:1px solid var(--border);border-radius:12px;
+color:var(--blue);font-size:13px
+}
+
+.hero{
+background:linear-gradient(115deg,#102b43,#101a2a 65%,#102b40);
+border:1px solid #17415a;border-radius:18px;
+padding:30px;margin-bottom:25px;
+position:relative;overflow:hidden
+}
+.hero:after{
+content:"BV";position:absolute;left:35px;top:-40px;
+font-size:160px;font-weight:900;color:#ffffff08;direction:ltr
+}
+.hero h2{font-size:27px;margin-bottom:8px}
+.hero p{color:#a5bfd0;font-size:14px}
+.hero button{
+margin-top:20px;padding:11px 23px;background:var(--blue);
+color:#00121c;border:0;border-radius:9px;font-weight:800
+}
+
+.stats{
+display:grid;grid-template-columns:repeat(3,1fr);
+gap:17px;margin-bottom:30px
+}
+.stat{
+background:var(--card);border:1px solid var(--border);
+padding:22px;border-radius:14px;transition:.3s
+}
+.stat:hover{transform:translateY(-4px);border-color:var(--blue)}
+.stat small{color:var(--muted)}
+.stat h2{font-size:30px;margin-top:8px;color:var(--blue)}
+
+.section-head{
+display:flex;align-items:center;justify-content:space-between;
+margin-bottom:18px
+}
+.section-head h2{font-size:21px}
+.add-btn{
+background:var(--blue);border:0;border-radius:9px;
+padding:10px 19px;color:#00121c;font-weight:800
+}
+
+.toolbar{display:flex;gap:12px;margin-bottom:20px}
+.search{
+flex:1;background:var(--card);border:1px solid var(--border);
+border-radius:10px;padding:12px;color:white;outline:none;min-width:0
+}
+.search:focus,input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+.filter{
+background:var(--card);border:1px solid var(--border);
+color:white;padding:10px;border-radius:10px;outline:none
+}
+
+.records{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.record{
+background:var(--card);border:1px solid var(--border);
+padding:20px;border-radius:14px;transition:.3s;
+animation:show .3s ease
+}
+@keyframes show{
+from{opacity:0;transform:translateY(10px)}
+to{opacity:1;transform:translateY(0)}
+}
+.record:hover{border-color:#087da0;transform:translateY(-3px)}
+.record-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.record h3{font-size:17px;margin-bottom:8px}
+.badge{
+color:var(--blue);background:#003248;
+padding:5px 10px;border-radius:7px;font-size:11px
+}
+.record p{
+color:var(--muted);font-size:13px;margin:12px 0;
+line-height:1.9;overflow-wrap:anywhere
+}
+.record small{color:#65768d}
+.actions{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}
+.actions button{
+padding:7px 13px;border:1px solid var(--border);
+border-radius:7px;color:white;background:#18283b;font-size:12px
+}
+.actions .delete{color:#ff7373}
+
+.empty{
+grid-column:1/-1;text-align:center;padding:60px 15px;
+background:var(--card);border:1px dashed var(--border);
+border-radius:15px;color:var(--muted)
+}
+.empty h3{color:white;margin-bottom:8px}
+
+.overlay{
+position:fixed;inset:0;background:#000b;display:none;
+align-items:center;justify-content:center;z-index:30;padding:15px
+}
+.modal{
+width:100%;max-width:500px;background:#101a2a;
+border:1px solid var(--border);padding:25px;border-radius:17px;
+max-height:90vh;overflow-y:auto
+}
+.modal h2{margin-bottom:20px;color:var(--blue)}
+.modal label{display:block;color:#a9b9cc;font-size:13px;margin:12px 0 6px}
+.modal input,.modal textarea,.modal select{
+width:100%;background:#08111e;border:1px solid var(--border);
+color:white;padding:12px;border-radius:8px;outline:none
+}
+.modal textarea{height:110px;resize:vertical}
+.modal-buttons{display:flex;gap:10px;margin-top:20px}
+.modal-buttons button{
+flex:1;padding:11px;border:0;border-radius:8px;font-weight:800
+}
+.save{background:var(--blue);color:#00121c}
+.cancel{background:#263448;color:white}
+.footer{text-align:center;margin-top:45px;color:#607086;font-size:12px}
+
+@media(max-width:900px){
+.sidebar{width:70px;padding:20px 8px}
+.logo{font-size:10px;text-align:center}
+.nav-item{justify-content:center;font-size:0}
+.nav-item span{font-size:20px}
+.sidebar-bottom{display:none}
+.main{margin-right:70px;padding:20px}
+}
+
+@media(max-width:600px){
+.stats{grid-template-columns:1fr}
+.records{grid-template-columns:1fr}
+.topbar h1{font-size:19px}
+.topbar p{font-size:11px}
+.hero h2{font-size:21px}
+.toolbar{flex-direction:column}
+.filter{width:100%}
+.profile{display:none}
+.main{padding:13px}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+<div class="logo">BYTE<span>VAULT.</span></div>
+
+<div class="nav-title">القائمة الرئيسية</div>
+
+<div class="nav-item active" onclick="showAll()">
+<span>▦</span> الرئيسية
+</div>
+
+<div class="nav-item" onclick="document.getElementById('records').scrollIntoView()">
+<span>▤</span> جميع البيانات
+</div>
+
+<div class="nav-item" onclick="openModal()">
+<span>＋</span> إضافة بيانات
+</div>
+
+<div class="nav-item" onclick="exportData()">
+<span>⇩</span> تصدير البيانات
+</div>
+
+<div class="nav-item" onclick="document.getElementById('importFile').click()">
+<span>⇧</span> استيراد البيانات
+</div>
+
+<div class="sidebar-bottom">
+BYTEVAULT SYSTEM<br>
+VERSION 1.0.0
+</div>
+
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+<div>
+<h1>لوحة إدارة البيانات</h1>
+<p>مرحباً بك في مركز إدارة بياناتك الرقمية.</p>
+</div>
+<div class="profile">● SYSTEM ONLINE</div>
+</header>
+
+<section class="hero">
+<h2>Welcome To BYTEVAULT</h2>
+<p>مكان واحد لتنظيم بياناتك وإدارتها والوصول إليها بسهولة.</p>
+<button onclick="openModal()">＋ إضافة بيانات جديدة</button>
+</section>
+
+<section class="stats">
+
+<div class="stat">
+<small>إجمالي البيانات</small>
+<h2 id="total">0</h2>
+</div>
+
+<div class="stat">
+<small>التصنيفات</small>
+<h2 id="categories">0</h2>
+</div>
+
+<div class="stat">
+<small>المفضلة</small>
+<h2 id="favorites">0</h2>
+</div>
+
+</section>
+
+<section id="records">
+
+<div class="section-head">
+<h2>قاعدة البيانات</h2>
+<button class="add-btn" onclick="openModal()">＋ إضافة جديد</button>
+</div>
+
+<div class="toolbar">
+<input class="search" id="search" placeholder="ابحث عن البيانات..." oninput="render()">
+
+<select class="filter" id="filter" onchange="render()">
+<option value="all">كل التصنيفات</option>
+<option value="معلومات">معلومات</option>
+<option value="أعمال">أعمال</option>
+<option value="شخصي">شخصي</option>
+<option value="تقني">تقني</option>
+<option value="أخرى">أخرى</option>
+</select>
+</div>
+
+<div class="records" id="recordsList"></div>
+
+</section>
+
+<div class="footer">
+© 2026 BYTEVAULT — ALL RIGHTS RESERVED.
+</div>
+
+</main>
+
+<div class="overlay" id="overlay">
+
+<div class="modal">
+
+<h2 id="modalTitle">إضافة بيانات جديدة</h2>
+
+<form id="dataForm">
+
+<label>عنوان البيانات</label>
+<input id="title" required placeholder="اكتب عنوان البيانات">
+
+<label>التصنيف</label>
+<select id="category">
+<option>معلومات</option>
+<option>أعمال</option>
+<option>شخصي</option>
+<option>تقني</option>
+<option>أخرى</option>
+</select>
+
+<label>وصف البيانات</label>
+<textarea id="description" required placeholder="اكتب التفاصيل هنا..."></textarea>
+
+<label>كلمات مفتاحية</label>
+<input id="tags" placeholder="مثال: مشروع، تصميم، بيانات">
+
+<div class="modal-buttons">
+<button class="save" type="submit">حفظ البيانات</button>
+<button class="cancel" type="button" onclick="closeModal()">إلغاء</button>
+</div>
+
+</form>
+</div>
+</div>
+
+<input type="file" id="importFile" accept=".json" hidden>
+
+<script>
+
+let data=JSON.parse(localStorage.getItem("bytevault_data")||"[]");
+let editingId=null;
+
+function save(){
+localStorage.setItem("bytevault_data",JSON.stringify(data));
+render();
+}
+
+function openModal(id=null){
+
+editingId=id;
+
+document.getElementById("modalTitle").textContent=
+id===null?"إضافة بيانات جديدة":"تعديل البيانات";
+
+document.getElementById("dataForm").reset();
+
+if(id!==null){
+
+let item=data.find(x=>x.id===id);
+if(!item)return;
+
+document.getElementById("title").value=item.title;
+document.getElementById("category").value=item.category;
+document.getElementById("description").value=item.description;
+document.getElementById("tags").value=item.tags;
+
+}
+
+document.getElementById("overlay").style.display="flex";
+}
+
+function closeModal(){
+document.getElementById("overlay").style.display="none";
+editingId=null;
+}
+
+document.getElementById("dataForm").addEventListener("submit",function(e){
+
+e.preventDefault();
+
+let title=document.getElementById("title").value.trim();
+let category=document.getElementById("category").value;
+let description=document.getElementById("description").value.trim();
+let tags=document.getElementById("tags").value.trim();
+
+if(!title||!description)return;
+
+if(editingId!==null){
+
+let item=data.find(x=>x.id===editingId);
+item.title=title;
+item.category=category;
+item.description=description;
+item.tags=tags;
+
+}else{
+
+data.unshift({
+id:Date.now(),
+title,
+category,
+description,
+tags,
+favorite:false,
+date:new Date().toLocaleDateString("ar-EG")
+});
+
+}
+
+save();
+closeModal();
+
+});
+
+function deleteData(id){
+
+if(confirm("هل أنت متأكد من حذف هذه البيانات؟")){
+data=data.filter(x=>x.id!==id);
+save();
+}
+
+}
+
+function toggleFavorite(id){
+
+let item=data.find(x=>x.id===id);
+
+if(item){
+item.favorite=!item.favorite;
+save();
+}
+
+}
+
+function escapeHTML(value){
+
+return String(value??"").replace(/[&<>"']/g,function(char){
+return {
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[char];
+});
+
+}
+
+function render(){
+
+let list=document.getElementById("recordsList");
+let search=document.getElementById("search").value.toLowerCase();
+let filter=document.getElementById("filter").value;
+
+let filtered=data.filter(item=>{
+
+let matchSearch=(item.title+" "+item.description+" "+item.tags).toLowerCase().includes(search);
+let matchCategory=filter==="all"||item.category===filter;
+
+return matchSearch&&matchCategory;
+
+});
+
+document.getElementById("total").textContent=data.length;
+
+document.getElementById("categories").textContent=
+new Set(data.map(x=>x.category)).size;
+
+document.getElementById("favorites").textContent=
+data.filter(x=>x.favorite).length;
+
+if(filtered.length===0){
+
+list.innerHTML=`
+<div class="empty">
+<h3>لا توجد بيانات حتى الآن</h3>
+<p>ابدأ بإضافة بياناتك إلى BYTEVAULT.</p>
+</div>`;
+
+return;
+
+}
+
+list.innerHTML=filtered.map(item=>`
+
+<div class="record">
+
+<div class="record-top">
+<h3>${escapeHTML(item.title)}</h3>
+<span class="badge">${escapeHTML(item.category)}</span>
+</div>
+
+<p>${escapeHTML(item.description)}</p>
+
+<small>
+${escapeHTML(item.date||"")}
+${item.tags?" | "+escapeHTML(item.tags):""}
+</small>
+
+<div class="actions">
+
+<button onclick="openModal(${item.id})">✎ تعديل</button>
+
+<button onclick="toggleFavorite(${item.id})">
+${item.favorite?"★ مفضل":"☆ المفضلة"}
+</button>
+
+<button class="delete" onclick="deleteData(${item.id})">
+حذف
+</button>
+
+</div>
+</div>
+
+`).join("");
+
+}
+
+function showAll(){
+
+document.getElementById("search").value="";
+document.getElementById("filter").value="all";
+render();
+window.scrollTo({top:0,behavior:"smooth"});
+
+}
+
+function exportData(){
+
+let blob=new Blob(
+[JSON.stringify(data,null,2)],
+{type:"application/json"}
+);
+
+let url=URL.createObjectURL(blob);
+let a=document.createElement("a");
+
+a.href=url;
+a.download="BYTEVAULT_BACKUP.json";
+a.click();
+
+URL.revokeObjectURL(url);
+
+}
+
+document.getElementById("importFile").addEventListener("change",function(e){
+
+let file=e.target.files[0];
+if(!file)return;
+
+let reader=new FileReader();
+
+reader.onload=function(){
+
+try{
+
+let imported=JSON.parse(reader.result);
+
+if(!Array.isArray(imported))throw new Error();
+
+if(confirm("سيتم استبدال البيانات الحالية بالنسخة المستوردة. هل تريد المتابعة؟")){
+
+data=imported.map((item,index)=>({
+id:Date.now()+index,
+title:String(item.title||"بدون عنوان"),
+category:String(item.category||"أخرى"),
+description:String(item.description||""),
+tags:String(item.tags||""),
+favorite:Boolean(item.favorite),
+date:String(item.date||"")
+}));
+
+save();
+alert("تم استيراد البيانات بنجاح!");
+
+}
+
+}catch(error){
+alert("ملف غير صالح!");
+}
+
+e.target.value="";
+
+};
+
+reader.readAsText(file);
+
+});
+
+render();
+
+</script>
+
+</body>
+</html>

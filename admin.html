@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BYTEVAULT | Admin Panel</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Cairo,sans-serif;
+}
+
+body{
+    background:#080d17;
+    color:white;
+}
+
+.login{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.login-box{
+    width:100%;
+    max-width:400px;
+    background:#101a2a;
+    border:1px solid #1d344a;
+    padding:35px;
+    border-radius:18px;
+    text-align:center;
+}
+
+.logo{
+    font-size:28px;
+    font-weight:900;
+    color:#00c8ff;
+    direction:ltr;
+}
+
+.login-box p{
+    color:#8795aa;
+    margin:15px 0 25px;
+}
+
+input{
+    width:100%;
+    padding:13px;
+    background:#080d17;
+    border:1px solid #263b50;
+    border-radius:9px;
+    color:white;
+    outline:none;
+    margin-bottom:15px;
+}
+
+button{
+    border:0;
+    cursor:pointer;
+    border-radius:8px;
+    font-weight:bold;
+    font-family:inherit;
+}
+
+.login button{
+    width:100%;
+    padding:12px;
+    background:#00c8ff;
+    color:#00121c;
+}
+
+#error{
+    color:#ff6464;
+    margin-top:12px;
+    font-size:13px;
+}
+
+.dashboard{
+    display:none;
+}
+
+.sidebar{
+    position:fixed;
+    right:0;
+    top:0;
+    width:240px;
+    height:100vh;
+    background:#0b1422;
+    border-left:1px solid #1d2c40;
+    padding:25px 18px;
+}
+
+.sidebar h2{
+    color:#00c8ff;
+    direction:ltr;
+    margin-bottom:40px;
+    text-align:right;
+}
+
+.nav{
+    padding:13px;
+    margin-bottom:10px;
+    border-radius:9px;
+    color:#9aacc1;
+    cursor:pointer;
+}
+
+.nav:hover,.nav.active{
+    background:#102b40;
+    color:#00c8ff;
+}
+
+.logout{
+    position:absolute;
+    bottom:25px;
+    right:18px;
+    width:calc(100% - 36px);
+    padding:12px;
+    background:#381b25;
+    color:#ff7777;
+}
+
+.main{
+    margin-right:240px;
+    padding:30px;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+    gap:15px;
+}
+
+.header p{
+    color:#8795aa;
+    font-size:13px;
+}
+
+.online{
+    color:#00d99b;
+    background:#10352e;
+    padding:10px 15px;
+    border-radius:9px;
+    font-size:12px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+    margin-bottom:30px;
+}
+
+.stat{
+    background:#101a2a;
+    border:1px solid #1d2c40;
+    padding:22px;
+    border-radius:13px;
+}
+
+.stat small{
+    color:#8795aa;
+}
+
+.stat h2{
+    color:#00c8ff;
+    font-size:30px;
+    margin-top:8px;
+}
+
+.panel{
+    background:#101a2a;
+    border:1px solid #1d2c40;
+    border-radius:14px;
+    padding:22px;
+    margin-bottom:20px;
+}
+
+.panel h3{
+    margin-bottom:18px;
+}
+
+.toolbar{
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.toolbar input{
+    margin:0;
+    flex:1;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:650px;
+}
+
+th,td{
+    padding:13px;
+    text-align:right;
+    border-bottom:1px solid #1d2c40;
+    font-size:13px;
+}
+
+th{
+    color:#00c8ff;
+}
+
+td{
+    color:#b7c6d8;
+}
+
+.table-wrap{
+    overflow-x:auto;
+}
+
+.delete{
+    background:#421e28;
+    color:#ff7777;
+    padding:7px 12px;
+}
+
+.edit{
+    background:#123b50;
+    color:#00c8ff;
+    padding:7px 12px;
+}
+
+.primary{
+    background:#00c8ff;
+    color:#00121c;
+    padding:10px 15px;
+}
+
+.empty{
+    text-align:center;
+    padding:30px;
+    color:#8795aa;
+}
+
+@media(max-width:800px){
+
+.sidebar{
+    width:65px;
+    padding:20px 7px;
+}
+
+.sidebar h2{
+    font-size:9px;
+    text-align:center;
+}
+
+.nav{
+    font-size:0;
+    text-align:center;
+}
+
+.nav span{
+    font-size:20px;
+}
+
+.logout{
+    right:5px;
+    width:55px;
+    font-size:10px;
+}
+
+.main{
+    margin-right:65px;
+    padding:15px;
+}
+
+.stats{
+    grid-template-columns:1fr;
+}
+
+.header h1{
+    font-size:19px;
+}
+
+}
+
+@media(max-width:500px){
+.toolbar{
+    flex-direction:column;
+}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<section class="login" id="login">
+
+<div class="login-box">
+
+<div class="logo">BYTEVAULT.</div>
+
+<p>ADMINISTRATOR ACCESS</p>
+
+<input type="password" id="password" placeholder="أدخل كلمة مرور الإدارة">
+
+<button onclick="login()">تسجيل الدخول</button>
+
+<div id="error"></div>
+
+</div>
+
+</section>
+
+<!-- DASHBOARD -->
+
+<div class="dashboard" id="dashboard">
+
+<aside class="sidebar">
+
+<h2>BYTEVAULT.</h2>
+
+<div class="nav active" onclick="showSection('overview',this)">
+<span>▦</span> الرئيسية
+</div>
+
+<div class="nav" onclick="showSection('database',this)">
+<span>▤</span> إدارة البيانات
+</div>
+
+<div class="nav" onclick="showSection('settings',this)">
+<span>⚙</span> الإعدادات
+</div>
+
+<button class="logout" onclick="logout()">تسجيل الخروج</button>
+
+</aside>
+
+<main class="main">
+
+<header class="header">
+
+<div>
+<h1>لوحة تحكم الإدارة</h1>
+<p>مرحباً بك في نظام إدارة BYTEVAULT</p>
+</div>
+
+<div class="online">● ADMIN ONLINE</div>
+
+</header>
+
+<!-- OVERVIEW -->
+
+<section id="overview">
+
+<div class="stats">
+
+<div class="stat">
+<small>إجمالي البيانات</small>
+<h2 id="total">0</h2>
+</div>
+
+<div class="stat">
+<small>عدد التصنيفات</small>
+<h2 id="categories">0</h2>
+</div>
+
+<div class="stat">
+<small>البيانات المفضلة</small>
+<h2 id="favorites">0</h2>
+</div>
+
+</div>
+
+<div class="panel">
+
+<h3>أحدث البيانات المضافة</h3>
+
+<div id="recent"></div>
+
+</div>
+
+</section>
+
+<!-- DATABASE -->
+
+<section id="database" style="display:none">
+
+<div class="panel">
+
+<h3>إدارة قاعدة البيانات</h3>
+
+<div class="toolbar">
+
+<input id="search" placeholder="ابحث عن البيانات..." oninput="renderTable()">
+
+<button class="primary" onclick="exportData()">تصدير JSON</button>
+
+</div>
+
+<div class="table-wrap">
+
+<table>
+
+<thead>
+<tr>
+<th>العنوان</th>
+<th>التصنيف</th>
+<th>التاريخ</th>
+<th>الإجراءات</th>
+</tr>
+</thead>
+
+<tbody id="tableBody"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- SETTINGS -->
+
+<section id="settings" style="display:none">
+
+<div class="panel">
+
+<h3>إعدادات الإدارة</h3>
+
+<p style="color:#8795aa;margin-bottom:20px">
+تغيير كلمة مرور لوحة التحكم.
+</p>
+
+<input id="newPassword" type="password" placeholder="كلمة المرور الجديدة">
+
+<button class="primary" onclick="changePassword()">
+تحديث كلمة المرور
+</button>
+
+</div>
+
+<div class="panel">
+
+<h3>إدارة النسخ الاحتياطية</h3>
+
+<p style="color:#8795aa;margin-bottom:20px">
+احتفظ بنسخة احتياطية من بيانات BYTEVAULT.
+</p>
+
+<button class="primary" onclick="exportData()">تحميل نسخة احتياطية</button>
+
+</div>
+
+</section>
+
+</main>
+
+</div>
+
+<script src="admin.js"></script>
+
+</body>
+</html>
